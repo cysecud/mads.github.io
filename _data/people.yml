@@ -58,9 +58,9 @@
 # ---- Research fellows & postdocs ---------------------------------------
 - name: Matteo Paier
   role: postdoc
-  title: Research fellow · PhD (cycle XXXVIII)
+  title: Research fellow, Ca' Foscari University of Venice · PhD (cycle XXXVIII)
   groups: [cybersecurity]
-  interests: Network discovery, authentication protocols
+  interests: Network discovery, authentication protocols, hardware security
   links:
     homepage: https://www.imtlucca.it/matteo.paier
 
@@ -98,13 +98,16 @@
   role: student
   title: MSc student, AI & Cybersecurity
   groups: [cybersecurity]
+  interests: Hardware security
 
-- name: Xhulia Palaj
+- name: Beatrice Beacco
   role: student
   title: MSc student, AI & Cybersecurity
   groups: [cybersecurity]
+  interests: Agent security
 
 # ---- Alumni -------------------------------------------------------------
+- { name: Xhulia Palaj, role: alumni, title: MSc }
 - { name: Matteo Spadetto, role: alumni, title: "Postdoc (2024–2025)", links: { homepage: "https://spadetto.github.io/" } }
 - { name: Davide Castelnovo, role: alumni, title: "PhD (cycle XXXV, 2019–2023)", links: { homepage: "https://davidecaste.github.io/" } }
 - { name: Claude Stolze, role: alumni, title: "Postdoc (2020–2022)", links: { homepage: "https://www.uni-bamberg.de/gdi/team/luke-burke-1/" } }
