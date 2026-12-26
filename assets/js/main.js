@@ -119,6 +119,12 @@
     var nodes = [], msgs = [], W = 0, H = 0, dpr = 1, running = false, raf = 0;
     var mouse = { x: -1e4, y: -1e4 };
     var LINK = 150;
+    // Festive season (8 Dec - 6 Jan): agents become falling snowflakes,
+    // messages become Christmas lights. Force with ?snow=1 / ?snow=0.
+    var today = new Date(), snowParam = /[?&]snow=([01])/.exec(location.search);
+    var snow = snowParam ? snowParam[1] === "1" : ((today.getMonth() === 11 && today.getDate() >= 8) || (today.getMonth() === 0 && today.getDate() <= 6));
+    var flakeColors = ["#ffffff", "#e0f2fe", "#bae6fd", "#c7d2fe"];
+    var lightColors = ["#fbbf24", "#f87171", "#34d399", "#fde68a"];
 
     function resize() {
       var r = canvas.getBoundingClientRect();
@@ -129,6 +135,7 @@
       var count = Math.round(Math.min(90, Math.max(28, W * H / 16000)));
       nodes = [];
       for (var i = 0; i < count; i++) {
+        if (snow) { nodes.push(newFlake(Math.random() * H)); continue; }
         nodes.push({
           x: Math.random() * W, y: Math.random() * H,
           vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35,
@@ -140,9 +147,44 @@
       if (!running) draw();
     }
 
+    function newFlake(y) {
+      var r = Math.random() * 3.5 + 2.5;
+      return {
+        x: Math.random() * W, y: y, vx: 0, vy: 0, r: r,
+        fall: .15 + r * .07, rot: Math.random() * 6.283, vr: (Math.random() - .5) * .01,
+        sway: Math.random() * 6.283, c: flakeColors[(Math.random() * flakeColors.length) | 0]
+      };
+    }
+
+    function stepSnow(n) {
+      var dx = n.x - mouse.x, dy = n.y - mouse.y, d2 = dx * dx + dy * dy;
+      if (d2 < 140 * 140 && d2 > 1) { var f = .6 / Math.sqrt(d2); n.vx += dx * f * .02; n.vy += dy * f * .02; }
+      n.vx *= .97; n.vy += (n.fall - n.vy) * .03;
+      n.sway += .012; n.rot += n.vr;
+      n.x += n.vx + Math.sin(n.sway) * .3; n.y += n.vy;
+      if (n.x < -20) n.x = W + 20; else if (n.x > W + 20) n.x = -20;
+      if (n.y > H + 20) { var fl = newFlake(-20); for (var key in fl) n[key] = fl[key]; }
+      else if (n.y < -40) n.y = H + 20;
+    }
+
+    function drawFlake(p) {
+      var r = p.r * 1.6, b = r * .45;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.strokeStyle = p.c; ctx.lineWidth = Math.max(.8, p.r * .22); ctx.lineCap = "round";
+      ctx.beginPath();
+      for (var a = 0; a < 6; a++) {
+        ctx.moveTo(0, 0); ctx.lineTo(0, -r);
+        ctx.moveTo(0, -r * .55); ctx.lineTo(-b, -r * .55 - b);
+        ctx.moveTo(0, -r * .55); ctx.lineTo(b, -r * .55 - b);
+        ctx.rotate(1.0472);
+      }
+      ctx.stroke(); ctx.restore();
+    }
+
     function step() {
       for (var i = 0; i < nodes.length; i++) {
         var n = nodes[i];
+        if (snow) { stepSnow(n); continue; }
         var dx = n.x - mouse.x, dy = n.y - mouse.y, d2 = dx * dx + dy * dy;
         if (d2 < 140 * 140 && d2 > 1) { var f = .6 / Math.sqrt(d2); n.vx += dx * f * .02; n.vy += dy * f * .02; }
         n.vx *= .995; n.vy *= .995;
@@ -161,7 +203,7 @@
           var d = Math.hypot(a.x - b.x, a.y - b.y);
           if (d < bd && Math.random() < .5) { bd = d; best = b; }
         }
-        if (best) msgs.push({ a: a, b: best, t: 0, c: a.c });
+        if (best) msgs.push({ a: a, b: best, t: 0, c: snow ? lightColors[(Math.random() * lightColors.length) | 0] : a.c });
       }
       msgs = msgs.filter(function (m) { m.t += .018; return m.t < 1 && Math.hypot(m.a.x - m.b.x, m.a.y - m.b.y) < LINK * 1.2; });
     }
@@ -173,7 +215,7 @@
         for (var j = i + 1; j < nodes.length; j++) {
           var b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, d = Math.sqrt(dx * dx + dy * dy);
           if (d < LINK) {
-            ctx.strokeStyle = "rgba(160,170,255," + (1 - d / LINK) * .22 + ")";
+            ctx.strokeStyle = (snow ? "rgba(210,230,255," : "rgba(160,170,255,") + (1 - d / LINK) * (snow ? .14 : .22) + ")";
             ctx.lineWidth = 1;
             ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
           }
@@ -187,6 +229,7 @@
       ctx.shadowBlur = 0;
       for (var n = 0; n < nodes.length; n++) {
         var p = nodes[n];
+        if (snow) { ctx.globalAlpha = .85; drawFlake(p); continue; }
         ctx.fillStyle = p.c; ctx.globalAlpha = .9;
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
       }
