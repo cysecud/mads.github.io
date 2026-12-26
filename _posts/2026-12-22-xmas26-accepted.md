@@ -2,7 +2,7 @@
 title: "Christmas came early this year! Five papers accepted at ICST, ESOP and ITASEC 2027"
 date: 2026-12-22 09:00:00
 excerpt: "Christmas came early this year: in a single day, five of our papers have been accepted at three different conferences!"
-tags: ["Research", "Cybersecurity"]
+tags: ["Research", "Software and System Testing", "Cybersecurity", "Choreographic Autonomous Systems"]
 ---
 
 Christmas came early this year: in a single day, five of our papers have been accepted at three different conferences!
